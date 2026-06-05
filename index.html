@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>herSHIFT 2026 — Room Poll & Shift Card</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0d1b3e;min-height:100vh;}
+  .page{max-width:480px;margin:0 auto;padding:0 0 48px;}
+  .hero{background:#1a4fa8;padding:18px 20px 15px;text-align:center;position:relative;}
+  .hero-stripe{position:absolute;bottom:0;left:0;right:0;height:4px;background:#f47c20;}
+  .logo-lockup{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:4px;}
+  .logo-dot{width:17px;height:17px;background:#fff;border-radius:50%;}
+  .logo-chevron{color:#fff;font-size:19px;font-weight:900;line-height:1;}
+  .logo-text{font-size:25px;font-weight:900;letter-spacing:-0.02em;line-height:1;}
+  .logo-her{color:#f47c20;}.logo-shift{color:#fff;}
+  .presented{font-size:9px;color:rgba(255,255,255,0.45);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+  .session-pill{display:inline-block;background:#f47c20;color:#fff;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:4px 13px;border-radius:20px;margin-top:8px;}
+  .hero-title{font-size:13px;font-weight:700;color:rgba(255,255,255,0.7);margin-top:5px;}
+  .body{padding:18px 16px 0;}
+  .step-bar{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:22px;}
+  .sdot{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:rgba(255,255,255,0.25);transition:all .3s;}
+  .sdot.active{border-color:#f47c20;color:#f47c20;}
+  .sdot.done{border-color:#1a4fa8;background:#1a4fa8;color:#fff;}
+  .sline{flex:1;height:1px;background:rgba(255,255,255,0.08);max-width:36px;}
+  .sec{display:none;}.sec.on{display:block;}
+  .eyebrow{font-size:10px;font-weight:800;color:#f47c20;letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px;}
+  .sec-title{font-size:19px;font-weight:900;color:#fff;line-height:1.2;margin-bottom:5px;}
+  .sec-sub{font-size:12px;color:rgba(255,255,255,0.45);line-height:1.55;margin-bottom:18px;}
+  .poll-q{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:16px 14px;margin-bottom:12px;}
+  .poll-q-text{font-size:13px;font-weight:600;color:rgba(255,255,255,0.9);line-height:1.5;margin-bottom:14px;}
+  .poll-opts{display:flex;flex-direction:column;gap:8px;}
+  .poll-opt{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:9px;padding:11px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .2s;-webkit-tap-highlight-color:transparent;}
+  .poll-opt:active{transform:scale(0.98);}
+  .poll-opt.sel{background:rgba(244,124,32,0.15);border-color:#f47c20;}
+  .poll-opt-dot{width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.25);flex-shrink:0;transition:all .2s;}
+  .poll-opt.sel .poll-opt-dot{background:#f47c20;border-color:#f47c20;}
+  .poll-opt-label{font-size:13px;color:rgba(255,255,255,0.8);font-weight:500;line-height:1.4;}
+  .poll-opt.sel .poll-opt-label{color:#fff;font-weight:600;}
+  .conf-row{display:flex;gap:6px;margin-bottom:4px;}
+  .conf-btn{flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:9px;padding:14px 4px;text-align:center;cursor:pointer;transition:all .2s;-webkit-tap-highlight-color:transparent;}
+  .conf-btn:active{transform:scale(0.96);}
+  .conf-btn.sel{background:rgba(244,124,32,0.18);border-color:#f47c20;}
+  .conf-num{font-size:18px;font-weight:900;color:rgba(255,255,255,0.6);display:block;margin-bottom:2px;}
+  .conf-btn.sel .conf-num{color:#f47c20;}
+  .conf-desc{font-size:9px;color:rgba(255,255,255,0.3);letter-spacing:.02em;line-height:1.2;}
+  .conf-btn.sel .conf-desc{color:rgba(244,124,32,0.7);}
+  .live-bar-wrap{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:16px 14px;margin-bottom:12px;}
+  .live-bar-title{font-size:11px;font-weight:700;color:rgba(255,255,255,0.5);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px;}
+  .bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .bar-label{font-size:10px;color:rgba(255,255,255,0.45);flex:0 0 100px;line-height:1.25;overflow:hidden;}
+  .bar-track{flex:1;height:18px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,#1a4fa8,#f47c20);border-radius:4px;transition:width .7s ease;width:0%;}
+  .bar-count{font-size:11px;color:rgba(255,255,255,0.4);width:20px;flex-shrink:0;font-weight:600;text-align:right;}
+  .live-dot{display:inline-block;width:7px;height:7px;background:#f47c20;border-radius:50%;margin-right:5px;animation:pulse 1.2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+  .total-count{font-size:10px;color:rgba(255,255,255,0.25);text-align:right;margin-top:6px;}
+  .fill-card{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:16px 14px;margin-bottom:12px;}
+  .fill-prompt{font-size:13px;font-weight:600;color:rgba(255,255,255,0.9);line-height:1.5;margin-bottom:10px;}
+  .fill-prompt em{color:#f47c20;font-style:normal;}
+  textarea{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);border-radius:9px;color:#fff;font-size:13px;padding:10px 12px;outline:none;font-family:inherit;resize:none;line-height:1.5;transition:border-color .2s,background .2s;}
+  textarea:focus{border-color:#f47c20;background:rgba(244,124,32,0.07);}
+  textarea::placeholder{color:rgba(255,255,255,0.18);}
+  .btn{width:100%;padding:14px;background:#f47c20;border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;transition:opacity .2s,transform .1s;margin-top:6px;}
+  .btn:active{opacity:.85;transform:scale(.98);}
+  .btn-ghost{width:100%;padding:12px;background:transparent;border:1px solid rgba(255,255,255,0.18);border-radius:12px;color:rgba(255,255,255,0.55);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:10px;}
+  .btn-ghost:active{background:rgba(255,255,255,0.05);}
+  .shift-card{background:#1a4fa8;border-radius:16px;padding:20px;margin-bottom:12px;border:2px solid rgba(244,124,32,0.45);position:relative;overflow:hidden;}
+  .sc-stripe{position:absolute;top:0;left:0;right:0;height:4px;background:#f47c20;}
+  .sc-logo{display:flex;align-items:center;gap:5px;margin-bottom:4px;margin-top:4px;}
+  .sc-dot{width:13px;height:13px;background:#fff;border-radius:50%;}
+  .sc-chev{color:#fff;font-size:15px;font-weight:900;line-height:1;}
+  .sc-word{font-size:18px;font-weight:900;letter-spacing:-.02em;line-height:1;}
+  .sc-her{color:#f47c20;}.sc-shift{color:#fff;}
+  .sc-tag{font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;}
+  .sc-conf{background:rgba(255,255,255,0.1);border-radius:8px;padding:10px 12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+  .sc-conf-label{font-size:10px;color:rgba(255,255,255,0.5);font-weight:700;letter-spacing:.08em;text-transform:uppercase;}
+  .sc-conf-val{font-size:22px;font-weight:900;color:#f47c20;}
+  .sc-conf-text{font-size:11px;color:rgba(255,255,255,0.5);margin-top:2px;}
+  .sc-row{margin-bottom:12px;}
+  .sc-label{font-size:9px;font-weight:800;color:#f47c20;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+  .sc-val{font-size:12px;color:#fff;font-weight:500;line-height:1.5;word-break:break-word;min-height:16px;}
+  .sc-div{height:1px;background:rgba(255,255,255,0.1);margin:10px 0;}
+  .sc-footer{font-size:9px;color:rgba(255,255,255,0.3);margin-top:12px;}
+  .hint{text-align:center;font-size:11px;color:rgba(255,255,255,0.3);margin-bottom:14px;}
+  .footer{text-align:center;font-size:10px;color:rgba(255,255,255,0.18);letter-spacing:.05em;padding-top:4px;}
+  .err{font-size:11px;color:#f47c20;margin-top:8px;text-align:center;display:none;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hero">
+    <div class="presented">Presented by Tech Women Foundation 501(c)(3)</div>
+    <div class="logo-lockup">
+      <div class="logo-dot"></div>
+      <div class="logo-chevron">›</div>
+      <div class="logo-text"><span class="logo-her">her</span><span class="logo-shift">SHIFT</span></div>
+    </div>
+    <div class="hero-title">Room Poll + My Shift Card</div>
+    <div class="session-pill">1:40 PM · Leadership Reflection</div>
+    <div class="hero-stripe"></div>
+  </div>
+
+  <div class="body">
+    <div style="height:16px"></div>
+    <div class="step-bar">
+      <div class="sdot active" id="d1">1</div>
+      <div class="sline"></div>
+      <div class="sdot" id="d2">2</div>
+      <div class="sline"></div>
+      <div class="sdot" id="d3">3</div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="sec on" id="s1">
+      <div class="eyebrow">Step 1 of 3 · Room Poll</div>
+      <div class="sec-title">How do you feel right now?</div>
+      <div class="sec-sub">Your answers are anonymous and shared with the room.</div>
+
+      <div class="poll-q">
+        <div class="poll-q-text">Before we dive into how top performers are using AI — on a scale of 1 to 5, how confident are you currently using AI tools in your day-to-day work? (1 = not at all confident, 5 = very confident)</div>
+        <div class="conf-row">
+          <div class="conf-btn" onclick="selConf(1)"><span class="conf-num">1</span><span class="conf-desc">Not at all</span></div>
+          <div class="conf-btn" onclick="selConf(2)"><span class="conf-num">2</span><span class="conf-desc">Slightly</span></div>
+          <div class="conf-btn" onclick="selConf(3)"><span class="conf-num">3</span><span class="conf-desc">Sometimes</span></div>
+          <div class="conf-btn" onclick="selConf(4)"><span class="conf-num">4</span><span class="conf-desc">Mostly</span></div>
+          <div class="conf-btn" onclick="selConf(5)"><span class="conf-num">5</span><span class="conf-desc">Very confident</span></div>
+        </div>
+      </div>
+
+      <div class="poll-q">
+        <div class="poll-q-text">After hearing the executive panel discuss how leaders evaluate growth, initiative, and adaptability — which area do you feel you need to focus on most right now?</div>
+        <div class="poll-opts">
+          <div class="poll-opt" onclick="selGrowth(this,'Being more visible to leadership during change')"><div class="poll-opt-dot"></div><span class="poll-opt-label">Being more visible to leadership during change</span></div>
+          <div class="poll-opt" onclick="selGrowth(this,'Clearly communicating my value and impact')"><div class="poll-opt-dot"></div><span class="poll-opt-label">Clearly communicating my value and impact</span></div>
+          <div class="poll-opt" onclick="selGrowth(this,'Demonstrating adaptability in a rapidly changing workplace')"><div class="poll-opt-dot"></div><span class="poll-opt-label">Demonstrating adaptability in a rapidly changing workplace</span></div>
+          <div class="poll-opt" onclick="selGrowth(this,'Showing more initiative and leadership presence')"><div class="poll-opt-dot"></div><span class="poll-opt-label">Showing more initiative and leadership presence</span></div>
+          <div class="poll-opt" onclick="selGrowth(this,'Building my confidence and skills with AI tools')"><div class="poll-opt-dot"></div><span class="poll-opt-label">Building my confidence and skills with AI tools</span></div>
+        </div>
+      </div>
+
+      <div class="err" id="err1">Please answer both questions to continue.</div>
+      <button class="btn" onclick="submitPoll()">Submit & See Room Results →</button>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="sec" id="s2">
+      <div class="eyebrow">Step 2 of 3 · Live Results</div>
+      <div class="sec-title">The room has spoken.</div>
+      <div class="sec-sub">This is what women in the room are feeling right now.</div>
+
+      <div class="live-bar-wrap">
+        <div class="live-bar-title"><span class="live-dot"></span>AI Confidence — Room Results</div>
+        <div id="confBars"></div>
+        <div class="total-count" id="confTotal"></div>
+      </div>
+
+      <div class="live-bar-wrap">
+        <div class="live-bar-title"><span class="live-dot"></span>Where We Need Most Growth</div>
+        <div id="growthBars"></div>
+        <div class="total-count" id="growthTotal"></div>
+      </div>
+
+      <div style="height:8px"></div>
+      <div class="eyebrow" style="margin-top:4px">Now make it personal</div>
+      <div class="sec-title" style="font-size:16px;margin-bottom:4px">Your private reflection</div>
+      <div class="sec-sub">These stay with you — they become your Shift Card.</div>
+
+      <div class="fill-card">
+        <div class="fill-prompt">After hearing how executives define high performance today, how has your understanding of what it means to <em>perform at your best</em> changed or been confirmed?</div>
+        <textarea id="f1" rows="3" placeholder="Be honest — what landed differently for you?"></textarea>
+      </div>
+
+      <div class="fill-card">
+        <div class="fill-prompt">Based on what leaders shared about visibility, growth, and staying valuable during change — what is <em>one specific action</em> you are committing to take this week?</div>
+        <textarea id="f2" rows="2" placeholder="Make it concrete and actionable..."></textarea>
+      </div>
+
+      <div class="fill-card">
+        <div class="fill-prompt">Going into the next session on how top performers are using AI in real work — what is the <em>one question</em> you most want answered or the thing you are most curious about?</div>
+        <textarea id="f3" rows="2" placeholder="What do you really want to know?"></textarea>
+      </div>
+
+      <div class="err" id="err2">Please answer at least the first two prompts to continue.</div>
+      <button class="btn" onclick="buildCard()">Generate My Shift Card →</button>
+      <button class="btn-ghost" onclick="goTo(1)">← Back</button>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="sec" id="s3">
+      <div class="eyebrow">Step 3 of 3 · Your Shift Card</div>
+      <div class="sec-title">Show someone at your table.</div>
+      <div class="sec-sub">Read it out loud. Ask them what theirs says. That is the conversation.</div>
+
+      <div class="shift-card">
+        <div class="sc-stripe"></div>
+        <div class="sc-logo"><div class="sc-dot"></div><div class="sc-chev">›</div><div class="sc-word"><span class="sc-her">her</span><span class="sc-shift">SHIFT</span></div></div>
+        <div class="sc-tag">My Shift Card · June 6, 2026 · Leading with AI</div>
+        <div class="sc-conf">
+          <div>
+            <div class="sc-conf-label">My AI Confidence</div>
+            <div class="sc-conf-text" id="sc-conf-text">—</div>
+          </div>
+          <div class="sc-conf-val" id="sc-conf-num">—</div>
+        </div>
+        <div class="sc-row"><div class="sc-label">Where I need most growth</div><div class="sc-val" id="sc-growth">—</div></div>
+        <div class="sc-div"></div>
+        <div class="sc-row"><div class="sc-label">How my view of high performance shifted</div><div class="sc-val" id="sc-f1">—</div></div>
+        <div class="sc-div"></div>
+        <div class="sc-row"><div class="sc-label">What I am committing to this week</div><div class="sc-val" id="sc-f2">—</div></div>
+        <div class="sc-div"></div>
+        <div class="sc-row"><div class="sc-label">My question going into the AI session</div><div class="sc-val" id="sc-f3">—</div></div>
+        <div class="sc-footer">herSHIFT 2026 · Roam Galleria · Tech Women Foundation 501(c)(3)</div>
+      </div>
+
+      <div class="hint">📸 Screenshot this card to keep it</div>
+      <button class="btn-ghost" onclick="goTo(2)">← Edit my answers</button>
+    </div>
+
+    <div style="height:16px"></div>
+    <div class="footer">herSHIFT 2026 · Roam Galleria · Atlanta, GA</div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'hershift_poll_v2';
+let myConf = null, myGrowthText = '';
+
+const confLabels = ['Not at all confident','Slightly confident','Sometimes confident','Mostly confident','Very confident'];
+const growthKeys = [
+  'Being more visible to leadership during change',
+  'Clearly communicating my value and impact',
+  'Demonstrating adaptability in a rapidly changing workplace',
+  'Showing more initiative and leadership presence',
+  'Building my confidence and skills with AI tools'
+];
+
+function selConf(n) {
+  myConf = n;
+  document.querySelectorAll('.conf-btn').forEach((b,i) => b.classList.toggle('sel', i+1===n));
+}
+
+function selGrowth(el, text) {
+  myGrowthText = text;
+  document.querySelectorAll('.poll-opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function getVotes() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {conf:{},growth:{}}; }
+  catch(e) { return {conf:{},growth:{}}; }
+}
+
+function saveVote() {
+  const v = getVotes();
+  v.conf[myConf] = (v.conf[myConf]||0) + 1;
+  v.growth[myGrowthText] = (v.growth[myGrowthText]||0) + 1;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(v));
+}
+
+function submitPoll() {
+  if (!myConf || !myGrowthText) { document.getElementById('err1').style.display='block'; return; }
+  document.getElementById('err1').style.display='none';
+  saveVote();
+  renderCharts();
+  goTo(2);
+}
+
+function renderCharts() {
+  const v = getVotes();
+  const confEl = document.getElementById('confBars');
+  const growthEl = document.getElementById('growthBars');
+  const confTot = Math.max(Object.values(v.conf).reduce((a,b)=>a+b,0),1);
+  confEl.innerHTML = '';
+  for(let i=1;i<=5;i++){
+    const cnt = v.conf[i]||0;
+    const pct = Math.round((cnt/confTot)*100);
+    confEl.innerHTML += `<div class="bar-row"><div class="bar-label">${i} — ${confLabels[i-1].split(' ')[0]}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><div class="bar-count">${cnt}</div></div>`;
+  }
+  document.getElementById('confTotal').textContent = confTot + ' responses';
+  const growthTot = Math.max(Object.values(v.growth).reduce((a,b)=>a+b,0),1);
+  growthEl.innerHTML = '';
+  growthKeys.forEach(k => {
+    const cnt = v.growth[k]||0;
+    const pct = Math.round((cnt/growthTot)*100);
+    const short = k.length>30 ? k.slice(0,28)+'…' : k;
+    growthEl.innerHTML += `<div class="bar-row"><div class="bar-label">${short}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><div class="bar-count">${cnt}</div></div>`;
+  });
+  document.getElementById('growthTotal').textContent = growthTot + ' responses';
+}
+
+function buildCard() {
+  const f1 = document.getElementById('f1').value.trim();
+  const f2 = document.getElementById('f2').value.trim();
+  if(!f1||!f2){ document.getElementById('err2').style.display='block'; return; }
+  document.getElementById('err2').style.display='none';
+  document.getElementById('sc-conf-num').textContent = myConf+'/5';
+  document.getElementById('sc-conf-text').textContent = confLabels[(myConf||1)-1];
+  document.getElementById('sc-growth').textContent = myGrowthText||'—';
+  document.getElementById('sc-f1').textContent = f1;
+  document.getElementById('sc-f2').textContent = f2;
+  document.getElementById('sc-f3').textContent = document.getElementById('f3').value.trim()||'—';
+  goTo(3);
+}
+
+function goTo(n) {
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.getElementById('s'+n).classList.add('on');
+  for(let i=1;i<=3;i++){
+    const d=document.getElementById('d'+i);
+    d.classList.remove('active','done');
+    if(i<n) d.classList.add('done');
+    else if(i===n) d.classList.add('active');
+  }
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
